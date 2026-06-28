@@ -1,0 +1,56 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Function to check if user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    // Function to get the current user's data
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+    
+    // Function to check if user is a Super Admin
+    function isSuperAdmin() {
+      return isAuthenticated() && getUserData().role == 'SUPER_ADMIN';
+    }
+    
+    // Function to check if user belongs to a specific tenant
+    function isTenantUser(tenantId) {
+      return isAuthenticated() && getUserData().tenantId == tenantId;
+    }
+
+    match /users/{userId} {
+      // Users can read their own data, super admins can read all
+      allow read: if isSuperAdmin() || request.auth.uid == userId;
+      // Only super admins or owners can create/update users
+      allow write: if isSuperAdmin() || (isAuthenticated() && getUserData().role == 'OWNER' && getUserData().tenantId == request.resource.data.tenantId);
+    }
+
+    match /tenants/{tenantId} {
+      allow read: if isSuperAdmin() || isTenantUser(tenantId);
+      allow write: if isSuperAdmin() || (isTenantUser(tenantId) && getUserData().role == 'OWNER');
+    }
+
+    match /customers/{customerId} {
+      allow read: if isSuperAdmin() || isTenantUser(resource.data.tenantId);
+      allow create: if isSuperAdmin() || isTenantUser(request.resource.data.tenantId);
+      allow update, delete: if isSuperAdmin() || isTenantUser(resource.data.tenantId);
+    }
+
+    match /products/{productId} {
+      allow read: if isSuperAdmin() || isTenantUser(resource.data.tenantId);
+      allow create: if isSuperAdmin() || isTenantUser(request.resource.data.tenantId);
+      allow update, delete: if isSuperAdmin() || isTenantUser(resource.data.tenantId);
+    }
+
+    match /invoices/{invoiceId} {
+      // Public access for QR code reading (if querying by qrToken)
+      allow read: if isSuperAdmin() || isTenantUser(resource.data.tenantId) || resource.data.qrToken != null;
+      allow create: if isSuperAdmin() || isTenantUser(request.resource.data.tenantId);
+      allow update, delete: if isSuperAdmin() || isTenantUser(resource.data.tenantId);
+    }
+  }
+}

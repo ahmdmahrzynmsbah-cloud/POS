@@ -1,0 +1,75 @@
+{
+  "collections": {
+    "users": {
+      "__doc__": "User accounts (Super Admins, Owners, Admins, Cashiers)",
+      "fields": {
+        "email": "string",
+        "role": "string",
+        "tenantId": "string",
+        "name": "string",
+        "createdAt": "timestamp"
+      }
+    },
+    "tenants": {
+      "__doc__": "Tenant (Company) data",
+      "fields": {
+        "name": "string",
+        "domain": "string",
+        "plan": "string",
+        "subscriptionStatus": "string",
+        "subscriptionStart": "timestamp",
+        "subscriptionEnd": "timestamp",
+        "currency": "string",
+        "taxRate": "number",
+        "taxName": "string",
+        "taxEnabled": "boolean",
+        "invoicePrefix": "string",
+        "isActive": "boolean",
+        "createdAt": "timestamp"
+      }
+    },
+    "customers": {
+      "__doc__": "Customers for a specific tenant",
+      "fields": {
+        "tenantId": "string",
+        "name": "string",
+        "email": "string",
+        "phone": "string",
+        "address": "string",
+        "taxId": "string",
+        "createdAt": "timestamp"
+      }
+    },
+    "products": {
+      "__doc__": "Products/Services for a specific tenant",
+      "fields": {
+        "tenantId": "string",
+        "name": "string",
+        "sku": "string",
+        "price": "number",
+        "taxable": "boolean",
+        "createdAt": "timestamp"
+      }
+    },
+    "invoices": {
+      "__doc__": "Invoices with embedded items",
+      "fields": {
+        "tenantId": "string",
+        "userId": "string",
+        "customerId": "string",
+        "invoiceNumber": "string",
+        "status": "string",
+        "currency": "string",
+        "subtotal": "number",
+        "taxAmount": "number",
+        "discount": "number",
+        "total": "number",
+        "dueDate": "timestamp",
+        "qrToken": "string",
+        "publicUrl": "string",
+        "createdAt": "timestamp",
+        "items": "array"
+      }
+    }
+  }
+}
